@@ -58,5 +58,8 @@ locals {
     webapp = {
       name = "privatelink.azurewebsites.net"
     }
+    acr = {
+      name = "privatelink.azurecr.io"
+    }
   }
 }
