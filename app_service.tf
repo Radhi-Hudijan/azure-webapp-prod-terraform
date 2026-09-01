@@ -10,16 +10,23 @@ resource "azurerm_service_plan" "app_service_plan" {
 
 # create an app service for the webapp
 resource "azurerm_linux_web_app" "webapp" {
-  name                = "app-${local.name_prefix}"
-  location            = azurerm_resource_group.webapp-rg.location
-  resource_group_name = azurerm_resource_group.webapp-rg.name
-  service_plan_id     = azurerm_service_plan.app_service_plan.id
-  https_only          = true
+  name                      = "app-${local.name_prefix}"
+  location                  = azurerm_resource_group.webapp-rg.location
+  resource_group_name       = azurerm_resource_group.webapp-rg.name
+  service_plan_id           = azurerm_service_plan.app_service_plan.id
+  https_only                = true
+  vnet_image_pull_enabled   = true
+  virtual_network_subnet_id = azurerm_subnet.subnet["snet-app"].id
   #   public_network_access_enabled = false
+
+
   site_config {
-    minimum_tls_version = "1.2"
+    minimum_tls_version                     = "1.2"
+    container_registry_use_managed_identity = true
+
     application_stack {
-      docker_image_name = "nginx:latest"
+      docker_registry_url = "https://${azurerm_container_registry.acr.login_server}"
+      docker_image_name   = "nginx:latest"
     }
   }
 
@@ -31,7 +38,7 @@ resource "azurerm_linux_web_app" "webapp" {
 }
 
 # add vnet integration to the app service to connect to the vnet
-resource "azurerm_app_service_virtual_network_swift_connection" "webapp_vnet_integration" {
-  app_service_id = azurerm_linux_web_app.webapp.id
-  subnet_id      = azurerm_subnet.subnet["snet-app"].id
-}
+# resource "azurerm_app_service_virtual_network_swift_connection" "webapp_vnet_integration" {
+#   app_service_id = azurerm_linux_web_app.webapp.id
+#   subnet_id      = azurerm_subnet.subnet["snet-app"].id
+# }
