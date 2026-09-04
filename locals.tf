@@ -62,4 +62,5 @@ locals {
       name = "privatelink.azurecr.io"
     }
   }
+
 }
