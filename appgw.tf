@@ -11,10 +11,12 @@ resource "azurerm_public_ip" "appgw_public_ip" {
 
 # creating the app gateway
 resource "azurerm_application_gateway" "appgw" {
-  name                = "appgw-${local.name_prefix}"
+  name = "appgw-${local.name_prefix}"
+
+  depends_on          = [azurerm_web_application_firewall_policy.waf]
   resource_group_name = azurerm_resource_group.webapp-rg.name
   location            = azurerm_resource_group.webapp-rg.location
-  firewall_policy_id = azurerm_web_application_firewall_policy.waf.id
+  firewall_policy_id  = azurerm_web_application_firewall_policy.waf.id
   sku {
     name     = "WAF_v2"
     tier     = "WAF_v2"
@@ -63,12 +65,12 @@ resource "azurerm_application_gateway" "appgw" {
     priority                   = 9
   }
 
-#   waf_configuration {
-#     enabled          = true
-#     firewall_mode    = "Prevention"
-#     rule_set_type    = "OWASP"
-#     rule_set_version = "3.2"
-#   }
+  #   waf_configuration {
+  #     enabled          = true
+  #     firewall_mode    = "Prevention"
+  #     rule_set_type    = "OWASP"
+  #     rule_set_version = "3.2"
+  #   }
 }
 
 resource "azurerm_web_application_firewall_policy" "waf" {

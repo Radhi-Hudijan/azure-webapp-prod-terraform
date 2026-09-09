@@ -40,3 +40,42 @@ resource "azurerm_role_assignment" "acr_pull_role" {
   role_definition_name = "AcrPull"
   principal_id         = azurerm_linux_web_app.webapp.identity[0].principal_id
 }
+
+# grant the acr pull role to the staging slot 
+resource "azurerm_role_assignment" "acr_pull_role_staging" {
+  scope                = azurerm_container_registry.acr.id
+  role_definition_name = "AcrPull"
+  principal_id         = azurerm_linux_web_app_slot.staging.identity[0].principal_id
+}
+
+
+# ---------------------------------------------------------------
+# Seed container images into ACR during apply
+# (bridges the gap until CI/CD handles image builds/pushes)
+# ---------------------------------------------------------------
+
+resource "null_resource" "seed_acr_images" {
+  # Re-run if the ACR changes (e.g. recreated) or if you bump the image list
+  triggers = {
+    acr_id       = azurerm_container_registry.acr.id
+    images_hash  = sha1(join(",", acr_seed_images))
+  }
+
+  # Make sure the ACR exists before we try to import into it
+  depends_on = [azurerm_container_registry.acr]
+
+  provisioner "local-exec" {
+    interpreter = ["/bin/bash", "-c"]
+    command     = <<-EOT
+      set -e
+      %{ for img in var.acr_seed_images ~}
+      echo "Importing ${img.source} as ${img.target} ..."
+      az acr import \
+        --name ${azurerm_container_registry.acr.name} \
+        --source ${img.source} \
+        --image ${img.target} \
+        --force
+      %{ endfor ~}
+    EOT
+  }
+}

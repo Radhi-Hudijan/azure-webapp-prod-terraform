@@ -67,3 +67,22 @@ variable "sql_server_location" {
   type        = string
   default     = "Germany West Central"
 }
+
+
+variable "acr_seed_images" {
+  description = "Public images to seed into ACR on apply"
+  type = list(object({
+    source = string   # public source image
+    target = string   # name:tag inside your ACR
+  }))
+  default = [
+    {
+      source = "docker.io/library/nginx:latest"
+      target = "nginx:latest"
+    },
+    {
+      source = "docker.io/library/httpd:latest"
+      target = "httpd:latest"
+    }
+  ]
+}

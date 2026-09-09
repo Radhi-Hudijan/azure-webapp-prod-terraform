@@ -32,6 +32,13 @@ resource "azurerm_role_assignment" "kv_secret_role_webapp" {
   principal_id         = azurerm_linux_web_app.webapp.identity[0].principal_id
 }
 
+# role assignment for the staging slot managed identity to have access to the key vault secrets
+resource "azurerm_role_assignment" "kv_secret_role_staging" {
+  scope                = azurerm_key_vault.key_vault.id
+  role_definition_name = "Key Vault Secrets User"
+  principal_id         = azurerm_linux_web_app_slot.staging.identity[0].principal_id
+}
+
 resource "random_password" "sql_admin" {
   length  = 24
   special = true
