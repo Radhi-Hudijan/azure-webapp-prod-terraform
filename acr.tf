@@ -57,8 +57,8 @@ resource "azurerm_role_assignment" "acr_pull_role_staging" {
 resource "null_resource" "seed_acr_images" {
   # Re-run if the ACR changes (e.g. recreated) or if you bump the image list
   triggers = {
-    acr_id       = azurerm_container_registry.acr.id
-    images_hash  = sha1(jsonencode(var.acr_seed_images))
+    acr_id      = azurerm_container_registry.acr.id
+    images_hash = sha1(jsonencode(var.acr_seed_images))
   }
 
   # Make sure the ACR exists before we try to import into it
@@ -68,14 +68,14 @@ resource "null_resource" "seed_acr_images" {
     interpreter = ["/bin/bash", "-c"]
     command     = <<-EOT
       set -e
-      %{ for img in var.acr_seed_images ~}
+      %{for img in var.acr_seed_images~}
       echo "Importing ${img.source} as ${img.target} ..."
       az acr import \
         --name ${azurerm_container_registry.acr.name} \
         --source ${img.source} \
         --image ${img.target} \
         --force
-      %{ endfor ~}
+      %{endfor~}
     EOT
   }
 }

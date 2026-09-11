@@ -72,8 +72,8 @@ variable "sql_server_location" {
 variable "acr_seed_images" {
   description = "Public images to seed into ACR on apply"
   type = list(object({
-    source = string   # public source image
-    target = string   # name:tag inside your ACR
+    source = string # public source image
+    target = string # name:tag inside your ACR
   }))
   default = [
     {
@@ -85,4 +85,11 @@ variable "acr_seed_images" {
       target = "httpd:latest"
     }
   ]
+}
+
+# alerting email for the application insights
+variable "alert_email" {
+  description = "Email address to receive alerts from Application Insights."
+  type        = string
+  default     = "radhif2009@gmail.com"
 }

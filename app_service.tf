@@ -36,6 +36,12 @@ resource "azurerm_linux_web_app" "webapp" {
     type = "SystemAssigned"
   }
 
+  app_settings = {
+    # "APPINSIGHTS_INSTRUMENTATIONKEY" = azurerm_application_insights.app_insights.instrumentation_key
+    "APPLICATIONINSIGHTS_CONNECTION_STRING"      = azurerm_application_insights.app_insights.connection_string
+    "ApplicationInsightsAgent_EXTENSION_VERSION" = "~3"
+  }
+
   tags = local.common_tags
 }
 
