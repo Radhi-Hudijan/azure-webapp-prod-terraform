@@ -103,7 +103,7 @@ resource "azurerm_monitor_metric_alert" "appgw_unhealthy" {
   criteria {
     metric_namespace = "Microsoft.Network/applicationGateways"
     metric_name      = "UnhealthyHostCount"
-    aggregation      = "Maximum"
+    aggregation      = "Average"
     operator         = "GreaterThan"
     threshold        = 0 # any unhealthy host will trigger the alert
   }
