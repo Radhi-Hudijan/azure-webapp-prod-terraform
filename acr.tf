@@ -58,7 +58,7 @@ resource "null_resource" "seed_acr_images" {
   # Re-run if the ACR changes (e.g. recreated) or if you bump the image list
   triggers = {
     acr_id       = azurerm_container_registry.acr.id
-    images_hash  = sha1(join(",", acr_seed_images))
+    images_hash  = sha1(jsonencode(var.acr_seed_images))
   }
 
   # Make sure the ACR exists before we try to import into it
