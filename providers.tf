@@ -6,7 +6,7 @@ terraform {
     }
   }
 
-  required_version = ">= 1.9.0"
+  required_version = "~> 1.17"
 }
 
 // Configure the Microsoft Azure Provider
